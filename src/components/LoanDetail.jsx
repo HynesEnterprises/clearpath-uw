@@ -1,10 +1,32 @@
+import { useCallback, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, AlertTriangle, CheckCircle2, Clock, ExternalLink } from 'lucide-react'
 import { getLoan, getUnderwriter, statusConfig, docStatusConfig } from '../data/loans'
+import { decisionConfig, getAllowedActions, recordDecision } from '../data/decisions'
+import DecisionModal from './DecisionModal'
+
+// Display order of the decision buttons in the header
+const actionOrder = ['request_info', 'decline', 'approve']
+
+const actionButtonClass = {
+  request_info: 'border border-slate-200 text-slate-600 hover:bg-slate-50',
+  decline: 'border border-rose-200 text-rose-600 hover:bg-rose-50',
+  approve: 'bg-indigo-700 text-white hover:bg-indigo-800',
+}
 
 export default function LoanDetail() {
   const { id } = useParams()
   const loan = getLoan(id)
+
+  const [pendingAction, setPendingAction] = useState(null)
+  const [modalError, setModalError] = useState(null)
+  const [banner, setBanner] = useState(null)
+  const [, setVersion] = useState(0) // bump to re-render after the in-memory loan is mutated
+
+  const closeModal = useCallback(() => {
+    setPendingAction(null)
+    setModalError(null)
+  }, [])
 
   if (!loan) {
     return (
@@ -17,12 +39,42 @@ export default function LoanDetail() {
 
   const uw = getUnderwriter(loan.assignedTo)
   const sCfg = statusConfig[loan.status]
+  const allowed = getAllowedActions(loan)
+
+  function handleConfirm(comment) {
+    try {
+      recordDecision(loan.id, pendingAction, comment)
+      setBanner(`${decisionConfig[pendingAction].noteVerb} — ${loan.id}`)
+      closeModal()
+      setVersion(v => v + 1)
+    } catch (err) {
+      setModalError(err.message)
+    }
+  }
 
   return (
     <div className="p-8 max-w-5xl mx-auto space-y-6">
       <Link to="/queue" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700">
         <ArrowLeft className="h-4 w-4" /> Back to queue
       </Link>
+
+      {banner && (
+        <div
+          role="status"
+          className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
+        >
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4" /> {banner}
+          </span>
+          <button
+            type="button"
+            onClick={() => setBanner(null)}
+            className="text-xs text-emerald-700 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Header */}
       <div className="rounded-xl border border-slate-200 bg-white p-6">
@@ -43,12 +95,35 @@ export default function LoanDetail() {
             <p className="text-slate-500 text-sm">{loan.title}</p>
           </div>
           <div className="flex gap-2">
-            <button className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50">
-              Request Info
-            </button>
-            <button className="rounded-lg bg-indigo-700 px-3 py-1.5 text-sm text-white hover:bg-indigo-800" disabled={loan.status === 'blocked'}>
-              {loan.status === 'blocked' ? 'Blocked' : 'Approve'}
-            </button>
+            {actionOrder.map(action => {
+              if (allowed.includes(action)) {
+                return (
+                  <button
+                    key={action}
+                    type="button"
+                    onClick={() => setPendingAction(action)}
+                    className={`rounded-lg px-3 py-1.5 text-sm ${actionButtonClass[action]}`}
+                  >
+                    {decisionConfig[action].label}
+                  </button>
+                )
+              }
+              // Approve stays visible-but-disabled on blocked loans so the reason is clear
+              if (action === 'approve' && loan.status === 'blocked') {
+                return (
+                  <button
+                    key={action}
+                    type="button"
+                    disabled
+                    title="Resolve the stress test error before approving"
+                    className="rounded-lg bg-indigo-700 px-3 py-1.5 text-sm text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Blocked
+                  </button>
+                )
+              }
+              return null
+            })}
           </div>
         </div>
 
@@ -176,7 +251,7 @@ export default function LoanDetail() {
       <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
         <h2 className="text-base font-semibold text-slate-900">Documents</h2>
         <div className="divide-y divide-slate-100">
-          {loan.documents.map((doc, i) => {
+          {loan.documents?.map((doc, i) => {
             const dCfg = docStatusConfig[doc.status]
             return (
               <div key={i} className="flex items-center justify-between py-2.5">
@@ -217,6 +292,16 @@ export default function LoanDetail() {
           <p className="text-sm font-medium text-slate-700">Decline Reason</p>
           <p className="mt-1 text-sm text-slate-600">{loan.declineReason}</p>
         </div>
+      )}
+
+      {pendingAction && (
+        <DecisionModal
+          action={pendingAction}
+          loan={loan}
+          error={modalError}
+          onCancel={closeModal}
+          onConfirm={handleConfirm}
+        />
       )}
     </div>
   )
