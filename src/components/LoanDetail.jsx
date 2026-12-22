@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, AlertTriangle, CheckCircle2, Clock, ExternalLink } from 'lucide-react'
-import { getLoan, getUnderwriter, statusConfig, docStatusConfig } from '../data/loans'
+import { getLoan, getUnderwriter, statusConfig } from '../data/loans'
 import { decisionConfig, getAllowedActions, recordDecision } from '../data/decisions'
 import DecisionModal from './DecisionModal'
+import DocumentsPanel from './DocumentsPanel'
 
 // Display order of the decision buttons in the header
 const actionOrder = ['request_info', 'decline', 'approve']
@@ -50,6 +51,11 @@ export default function LoanDetail() {
     } catch (err) {
       setModalError(err.message)
     }
+  }
+
+  function handleUploaded(count) {
+    setBanner(`${count} document${count !== 1 ? 's' : ''} uploaded — ${loan.id}`)
+    setVersion(v => v + 1)
   }
 
   return (
@@ -248,20 +254,7 @@ export default function LoanDetail() {
       </div>
 
       {/* Documents */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">Documents</h2>
-        <div className="divide-y divide-slate-100">
-          {loan.documents?.map((doc, i) => {
-            const dCfg = docStatusConfig[doc.status]
-            return (
-              <div key={i} className="flex items-center justify-between py-2.5">
-                <span className="text-sm text-slate-700">{doc.name}</span>
-                <span className={`text-xs font-medium ${dCfg?.color}`}>{dCfg?.label ?? doc.status}</span>
-              </div>
-            )
-          })}
-        </div>
-      </div>
+      <DocumentsPanel loan={loan} onUploaded={handleUploaded} />
 
       {/* Activity */}
       <div>
