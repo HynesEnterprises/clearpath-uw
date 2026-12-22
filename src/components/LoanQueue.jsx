@@ -5,19 +5,19 @@ import StatCard from './StatCard'
 
 export default function LoanQueue() {
   const [params, setParams] = useSearchParams()
-  const requested = params.get('status') ?? 'all'
-  // Fall back to "all" if the URL contains an unknown status value
-  const filter = requested === 'all' || statusConfig[requested] ? requested : 'all'
+  const rawFilter = params.get('status') ?? 'all'
+  // Fall back to "all" if the query param isn't a known status
+  const filter = rawFilter === 'all' || statusConfig[rawFilter] ? rawFilter : 'all'
 
   const filtered = filter === 'all' ? loans : loans.filter(l => l.status === filter)
 
-  // KPI values reflect the currently selected tab
-  const totalAmount = filtered.reduce((s, l) => s + l.amount, 0)
+  // KPI values — computed from the currently filtered set
+  const totalExposure = filtered.reduce((s, l) => s + l.amount, 0)
   const avgDscr = filtered.length
     ? filtered.reduce((s, l) => s + l.financials.dscr, 0) / filtered.length
     : null
-  const stressErrors = filtered.filter(l => l.stressTestStatus === 'error').length
-  const scopeLabel = filter === 'all' ? 'all statuses' : statusConfig[filter].label.toLowerCase()
+  const stressIssues = filtered.filter(l => l.stressTestStatus === 'error').length
+  const filterLabel = filter === 'all' ? 'all statuses' : statusConfig[filter].label.toLowerCase()
 
   return (
     <div className="p-8 max-w-6xl mx-auto space-y-6">
@@ -26,45 +26,43 @@ export default function LoanQueue() {
         <p className="mt-1 text-sm text-slate-500">{filtered.length} loan{filtered.length !== 1 ? 's' : ''} shown</p>
       </div>
 
-      {/* KPI cards */}
+      {/* KPI cards (reflect the active filter) */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           label="Loans"
           value={filtered.length}
-          sub={scopeLabel}
+          sub={filterLabel}
           icon={FolderOpen}
           iconClass="bg-sky-50 text-sky-600"
         />
         <StatCard
-          label="Total Amount"
-          value={`$${(totalAmount / 1_000_000).toFixed(1)}M`}
-          sub="requested"
+          label="Total Exposure"
+          value={`$${(totalExposure / 1_000_000).toFixed(1)}M`}
+          sub="combined loan amount"
           icon={DollarSign}
           iconClass="bg-emerald-50 text-emerald-600"
         />
         <StatCard
           label="Avg DSCR"
           value={avgDscr === null ? '—' : `${avgDscr.toFixed(2)}x`}
-          sub="policy min 1.25x"
+          sub="policy minimum 1.25x"
           icon={Activity}
           iconClass="bg-violet-50 text-violet-600"
         />
         <StatCard
-          label="Stress Test Errors"
-          value={stressErrors}
-          sub={stressErrors > 0 ? 'require attention' : 'none'}
+          label="Stress Test Issues"
+          value={stressIssues}
+          sub={stressIssues > 0 ? 'require attention' : 'none'}
           icon={AlertTriangle}
-          iconClass={stressErrors > 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-400'}
+          iconClass={stressIssues > 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-400'}
         />
       </div>
 
       {/* Filter tabs */}
-      <div className="flex gap-1 border-b border-slate-200" role="tablist" aria-label="Filter loans by status">
+      <div className="flex gap-1 border-b border-slate-200">
         {[['all', 'All'], ...Object.entries(statusConfig).map(([k, v]) => [k, v.label])].map(([key, label]) => (
           <button
             key={key}
-            role="tab"
-            aria-selected={filter === key}
             onClick={() => setParams(key === 'all' ? {} : { status: key })}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
               filter === key
