@@ -1,0 +1,261 @@
+// ClearPath UW — commercial loan data for BWAM demo
+
+export const underwriters = [
+  { id: 'diana.foster',  name: 'Diana Foster',   title: 'Senior Underwriter' },
+  { id: 'marcus.wright', name: 'Marcus Wright',  title: 'Underwriter II' },
+  { id: 'priya.sharma',  name: 'Priya Sharma',   title: 'Credit Analyst' },
+]
+
+export const loans = [
+  {
+    id: 'CLT-2026-00291',
+    borrower: 'Morris Roasters, LLC',
+    contact: 'Elena Morris',
+    title: 'North Bay Location Expansion Loan',
+    purpose: 'Commercial Real Estate — Retail Expansion',
+    amount: 1250000,
+    term: 84,         // months
+    rate: 7.25,       // %
+    collateral: {
+      type: 'Commercial Real Estate',
+      address: '412 Magnolia Ave, Larkspur, CA 94939',
+      region: 'north_bay',
+      estimatedValue: 1800000,
+      ltv: 69.4,
+    },
+    financials: {
+      annualRevenue: 3200000,
+      netOperatingIncome: 480000,
+      annualDebtService: 215400,
+      dscr: 2.228,
+      globalCashFlow: 510000,
+    },
+    status: 'blocked',
+    stressTestStatus: 'error',
+    stressTestError: 'ERR-CLT-4420',
+    stressTestErrorDetail: 'Geographic region lookup failed: collateral address (ZIP 94939) is outside the configured service area bounds. North Bay / Marin County not found in collateralRegions.js.',
+    priority: 'high',
+    assignedTo: 'diana.foster',
+    submittedDate: '2026-12-10',
+    lastUpdated: '2026-12-20',
+    sfOpportunityId: 'OPP-MR-2026',
+    sfOpportunityName: 'Morris Roasters — North Bay Location Expansion Loan',
+    sfStage: 'Due Diligence',
+    jiraTicket: 'CLRPTH-8',
+    notes: [
+      { date: '2026-12-20', author: 'Diana Foster',   text: 'Stress test module throwing ERR-CLT-4420 on collateral lookup. Engineering notified — CLRPTH-8 open.' },
+      { date: '2026-12-18', author: 'Priya Sharma',   text: 'DSCR confirmed at 2.23x — well above 1.25x threshold. Financials look clean. Blocked only on stress test.' },
+      { date: '2026-12-15', author: 'Marcus Wright',  text: 'Collateral appraisal received. 412 Magnolia Ave appraised at $1.8M. LTV at 69.4% — within policy.' },
+      { date: '2026-12-10', author: 'Carlos Mendez',  text: 'Application submitted. Morris Roasters is an existing BWAM client. Strong relationship, 8-year history.' },
+    ],
+    documents: [
+      { name: 'Business Tax Returns — 2024, 2025', status: 'received' },
+      { name: 'Property Appraisal — 412 Magnolia Ave', status: 'received' },
+      { name: 'Business Financial Statements', status: 'received' },
+      { name: 'SBA Borrower Information Form', status: 'received' },
+      { name: 'Stress Test Report', status: 'blocked' },
+      { name: 'Credit Memo', status: 'pending' },
+    ],
+  },
+  {
+    id: 'CLT-2026-00287',
+    borrower: 'Bayview Medical Group, PC',
+    contact: 'Dr. James Okafor',
+    title: 'Practice Acquisition Financing',
+    purpose: 'Business Acquisition — Medical Practice',
+    amount: 2800000,
+    term: 120,
+    rate: 6.875,
+    collateral: {
+      type: 'Business Assets + Real Estate',
+      address: '1055 Market St, San Francisco, CA 94103',
+      region: 'bay_area',
+      estimatedValue: 3600000,
+      ltv: 77.8,
+    },
+    financials: {
+      annualRevenue: 8400000,
+      netOperatingIncome: 1260000,
+      annualDebtService: 388800,
+      dscr: 3.242,
+      globalCashFlow: 1310000,
+    },
+    status: 'in_review',
+    stressTestStatus: 'passed',
+    priority: 'high',
+    assignedTo: 'diana.foster',
+    submittedDate: '2026-12-05',
+    lastUpdated: '2026-12-19',
+    sfOpportunityId: 'OPP-BM-2026',
+    sfOpportunityName: 'Bayview Medical Group — Practice Acquisition',
+    sfStage: 'Due Diligence',
+    notes: [
+      { date: '2026-12-19', author: 'Diana Foster',  text: 'Stress test passed at all three scenarios. Preparing credit memo.' },
+      { date: '2026-12-12', author: 'Priya Sharma',  text: 'DSCR 3.24x — exceptional. Practice has 12-year operating history with no prior defaults.' },
+    ],
+    documents: [
+      { name: 'Business Tax Returns — 2023, 2024, 2025', status: 'received' },
+      { name: 'Practice Valuation Report', status: 'received' },
+      { name: 'Stress Test Report', status: 'received' },
+      { name: 'Credit Memo', status: 'in_progress' },
+    ],
+  },
+  {
+    id: 'CLT-2026-00279',
+    borrower: 'Pacific Rim Logistics, Inc.',
+    contact: 'Angela Rivers',
+    title: 'Warehouse Acquisition — Oakland Port District',
+    purpose: 'Commercial Real Estate — Industrial',
+    amount: 4200000,
+    term: 120,
+    rate: 7.1,
+    collateral: {
+      type: 'Industrial Real Estate',
+      address: '900 Neptune Dr, Oakland, CA 94607',
+      region: 'bay_area',
+      estimatedValue: 5500000,
+      ltv: 76.4,
+    },
+    financials: {
+      annualRevenue: 11200000,
+      netOperatingIncome: 1680000,
+      annualDebtService: 585600,
+      dscr: 2.869,
+      globalCashFlow: 1750000,
+    },
+    status: 'approved',
+    stressTestStatus: 'passed',
+    priority: 'medium',
+    assignedTo: 'marcus.wright',
+    submittedDate: '2026-11-20',
+    lastUpdated: '2026-12-11',
+    sfOpportunityId: 'OPP-PR-2026',
+    sfOpportunityName: 'Pacific Rim Logistics — Oakland Warehouse',
+    sfStage: 'Closed Won',
+    notes: [
+      { date: '2026-12-11', author: 'Marcus Wright', text: 'Approval letter issued. Closing scheduled for Dec 29.' },
+      { date: '2026-12-08', author: 'Diana Foster',  text: 'Credit committee approved. All stress scenarios pass with DSCR above 1.5x.' },
+    ],
+    documents: [
+      { name: 'Business Tax Returns', status: 'received' },
+      { name: 'Appraisal Report', status: 'received' },
+      { name: 'Stress Test Report', status: 'received' },
+      { name: 'Credit Memo', status: 'received' },
+      { name: 'Approval Letter', status: 'received' },
+    ],
+  },
+  {
+    id: 'CLT-2026-00301',
+    borrower: 'Eastside Brewing Co.',
+    contact: 'Rafael Torres',
+    title: 'Equipment + Working Capital Facility',
+    purpose: 'Equipment Financing + Line of Credit',
+    amount: 650000,
+    term: 60,
+    rate: 7.75,
+    collateral: {
+      type: 'Equipment + Business Assets',
+      address: '2200 Telegraph Ave, Oakland, CA 94612',
+      region: 'bay_area',
+      estimatedValue: 820000,
+      ltv: 79.3,
+    },
+    financials: {
+      annualRevenue: 2100000,
+      netOperatingIncome: 315000,
+      annualDebtService: 158400,
+      dscr: 1.989,
+      globalCashFlow: 325000,
+    },
+    status: 'submitted',
+    stressTestStatus: 'pending',
+    priority: 'medium',
+    assignedTo: 'priya.sharma',
+    submittedDate: '2026-12-18',
+    lastUpdated: '2026-12-18',
+    sfOpportunityId: 'OPP-EB-2026',
+    sfOpportunityName: 'Eastside Brewing Co. — Equipment + LOC',
+    sfStage: 'Needs Analysis',
+    notes: [
+      { date: '2026-12-18', author: 'Ben Torres', text: 'Application submitted. Brewery is 4 years old, strong local brand. Docs complete.' },
+    ],
+    documents: [
+      { name: 'Business Tax Returns — 2024, 2025', status: 'received' },
+      { name: 'Equipment Appraisal', status: 'received' },
+      { name: 'Business Financial Statements', status: 'pending' },
+      { name: 'Stress Test Report', status: 'pending' },
+      { name: 'Credit Memo', status: 'pending' },
+    ],
+  },
+  {
+    id: 'CLT-2026-00265',
+    borrower: 'Redwood Charter Schools Foundation',
+    contact: 'Sarah Mitchell',
+    title: 'Campus Facility Bond Financing',
+    purpose: 'Nonprofit Real Estate — Educational Facility',
+    amount: 7500000,
+    term: 240,
+    rate: 5.95,
+    collateral: {
+      type: 'Educational Real Estate',
+      address: '501 El Camino Real, San Mateo, CA 94402',
+      region: 'bay_area',
+      estimatedValue: 10200000,
+      ltv: 73.5,
+    },
+    financials: {
+      annualRevenue: 18500000,
+      netOperatingIncome: 2775000,
+      annualDebtService: 639000,
+      dscr: 4.344,
+      globalCashFlow: 2900000,
+    },
+    status: 'declined',
+    stressTestStatus: 'passed',
+    priority: 'low',
+    assignedTo: 'marcus.wright',
+    submittedDate: '2026-11-01',
+    lastUpdated: '2026-11-30',
+    declineReason: 'Policy exception required: nonprofit bond financing exceeds single-borrower concentration limit. Referred to Bond Finance desk.',
+    notes: [
+      { date: '2026-11-30', author: 'Marcus Wright', text: 'Declined — exceeds concentration limit for nonprofit sector. Referred to Bond Finance desk for structured product.' },
+      { date: '2026-11-20', author: 'Diana Foster',  text: 'Financials are exceptional. Issue is policy limit, not credit quality.' },
+    ],
+    documents: [
+      { name: 'Audited Financial Statements', status: 'received' },
+      { name: 'Bond Counsel Opinion', status: 'received' },
+      { name: 'Appraisal', status: 'received' },
+      { name: 'Stress Test Report', status: 'received' },
+      { name: 'Decline Letter', status: 'received' },
+    ],
+  },
+]
+
+export const statusConfig = {
+  submitted:  { label: 'Submitted',  color: 'bg-sky-100 text-sky-800 ring-sky-200' },
+  in_review:  { label: 'In Review',  color: 'bg-violet-100 text-violet-800 ring-violet-200' },
+  blocked:    { label: 'Blocked',    color: 'bg-rose-100 text-rose-800 ring-rose-200' },
+  approved:   { label: 'Approved',   color: 'bg-emerald-100 text-emerald-800 ring-emerald-200' },
+  declined:   { label: 'Declined',   color: 'bg-slate-100 text-slate-600 ring-slate-200' },
+}
+
+export const stressTestConfig = {
+  passed:  { label: 'Passed',  color: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200' },
+  error:   { label: 'Error',   color: 'text-rose-700',    bg: 'bg-rose-50 border-rose-200' },
+  pending: { label: 'Pending', color: 'text-slate-500',   bg: 'bg-slate-50 border-slate-200' },
+}
+
+export const docStatusConfig = {
+  received:    { label: 'Received',    color: 'text-emerald-700' },
+  in_progress: { label: 'In Progress', color: 'text-amber-700' },
+  pending:     { label: 'Pending',     color: 'text-slate-400' },
+  blocked:     { label: 'Blocked',     color: 'text-rose-600' },
+}
+
+export function getLoan(id) {
+  return loans.find(l => l.id === id)
+}
+
+export function getUnderwriter(id) {
+  return underwriters.find(u => u.id === id)
+}
