@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ClearPath UW — Loan Queue (static preview, CLRPTH-17)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Static mock of /queue. Hand-written from LoanQueue.jsx + loans.js; NOT a render of the real app. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900">
+<div class="flex h-screen overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="flex h-screen w-60 flex-col border-r border-slate-200 bg-white shrink-0">
+    <div class="flex items-center gap-2.5 px-5 py-5 border-b border-slate-100">
+      <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700 text-white text-sm">✓</div>
+      <div>
+        <div class="text-sm font-semibold text-slate-900 leading-tight">ClearPath UW</div>
+        <div class="text-xs text-slate-500">Commercial Underwriting</div>
+      </div>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-0.5 text-sm">
+      <div class="rounded-lg px-3 py-2 text-slate-600">Dashboard</div>
+      <div class="rounded-lg px-3 py-2 bg-indigo-50 text-indigo-700 font-medium">Loan Queue</div>
+      <div class="rounded-lg px-3 py-2 text-slate-600">Reports</div>
+    </nav>
+    <div class="border-t border-slate-100 px-4 py-4 flex items-center gap-3">
+      <div class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-700 text-sm font-semibold text-white">DF</div>
+      <div>
+        <div class="text-sm font-medium text-slate-900">Diana Foster</div>
+        <div class="text-xs text-slate-500">Senior Underwriter</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 overflow-y-auto">
+    <div class="p-8 max-w-6xl mx-auto space-y-6">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-900">Loan Queue</h1>
+        <p id="subtitle" class="mt-1 text-sm text-slate-500"></p>
+      </div>
+
+      <!-- KPI cards -->
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 flex items-start justify-between">
+          <div><p class="text-sm text-slate-500">Loans</p><p id="k-count" class="mt-1 text-3xl font-semibold"></p><p id="k-scope" class="mt-1 text-xs text-slate-400"></p></div>
+          <div class="rounded-lg p-2.5 bg-sky-50 text-sky-600">▤</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 flex items-start justify-between">
+          <div><p class="text-sm text-slate-500">Total Amount</p><p id="k-amount" class="mt-1 text-3xl font-semibold"></p><p class="mt-1 text-xs text-slate-400">requested</p></div>
+          <div class="rounded-lg p-2.5 bg-emerald-50 text-emerald-600">$</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 flex items-start justify-between">
+          <div><p class="text-sm text-slate-500">Avg DSCR</p><p id="k-dscr" class="mt-1 text-3xl font-semibold"></p><p class="mt-1 text-xs text-slate-400">policy min 1.25x</p></div>
+          <div class="rounded-lg p-2.5 bg-violet-50 text-violet-600">∿</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 flex items-start justify-between">
+          <div><p class="text-sm text-slate-500">Stress Test Issues</p><p id="k-stress" class="mt-1 text-3xl font-semibold"></p><p id="k-stress-sub" class="mt-1 text-xs text-slate-400"></p></div>
+          <div id="k-stress-icon" class="rounded-lg p-2.5">⚠</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div id="tabs" class="flex gap-1 border-b border-slate-200" role="tablist"></div>
+
+      <!-- Table -->
+      <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-slate-100 bg-slate-50">
+              <th class="px-4 py-3 text-left font-medium text-slate-500">Loan / Borrower</th>
+              <th class="px-4 py-3 text-left font-medium text-slate-500">Purpose</th>
+              <th class="px-4 py-3 text-left font-medium text-slate-500">Status</th>
+              <th class="px-4 py-3 text-left font-medium text-slate-500">Stress Test</th>
+              <th class="px-4 py-3 text-left font-medium text-slate-500">Underwriter</th>
+              <th class="px-4 py-3 text-right font-medium text-slate-500">Amount</th>
+              <th class="px-4 py-3 text-left font-medium text-slate-500">Updated</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const statusConfig = {
+    submitted: { label: 'Submitted', color: 'bg-sky-100 text-sky-800 ring-sky-200' },
+    in_review: { label: 'In Review', color: 'bg-violet-100 text-violet-800 ring-violet-200' },
+    blocked:   { label: 'Blocked',   color: 'bg-rose-100 text-rose-800 ring-rose-200' },
+    approved:  { label: 'Approved',  color: 'bg-emerald-100 text-emerald-800 ring-emerald-200' },
+    declined:  { label: 'Declined',  color: 'bg-slate-100 text-slate-600 ring-slate-200' },
+  };
+
+  // Data copied from src/data/loans.js (snapshot)
+  const loans = [
+    { id: 'CLT-2026-00291', borrower: 'Morris Roasters, LLC', title: 'North Bay Location Expansion Loan', purpose: 'Commercial Real Estate — Retail Expansion', amount: 1250000, dscr: 2.228, status: 'blocked',   stress: 'error',   err: 'ERR-CLT-4420', uw: 'Diana Foster',  updated: '2026-12-20' },
+    { id: 'CLT-2026-00287', borrower: 'Bayview Medical Group, PC', title: 'Practice Acquisition Financing', purpose: 'Business Acquisition — Medical Practice', amount: 2800000, dscr: 3.242, status: 'in_review', stress: 'passed',  uw: 'Diana Foster',  updated: '2026-12-19' },
+    { id: 'CLT-2026-00279', borrower: 'Pacific Rim Logistics, Inc.', title: 'Warehouse Acquisition — Oakland Port District', purpose: 'Commercial Real Estate — Industrial', amount: 4200000, dscr: 2.869, status: 'approved',  stress: 'passed',  uw: 'Marcus Wright', updated: '2026-12-11' },
+    { id: 'CLT-2026-00301', borrower: 'Eastside Brewing Co.', title: 'Equipment + Working Capital Facility', purpose: 'Equipment Financing + Line of Credit', amount: 650000, dscr: 1.989, status: 'submitted', stress: 'pending', uw: 'Priya Sharma',  updated: '2026-12-18' },
+    { id: 'CLT-2026-00265', borrower: 'Redwood Charter Schools Foundation', title: 'Campus Facility Bond Financing', purpose: 'Nonprofit Real Estate — Educational Facility', amount: 7500000, dscr: 4.344, status: 'declined',  stress: 'passed',  uw: 'Marcus Wright', updated: '2026-11-30' },
+  ];
+
+  const $ = id => document.getElementById(id);
+  let filter = new URLSearchParams(location.search).get('status') || 'all';
+  if (filter !== 'all' && !statusConfig[filter]) filter = 'all';
+
+  function render() {
+    const filtered = filter === 'all' ? loans : loans.filter(l => l.status === filter);
+    const total = filtered.reduce((s, l) => s + l.amount, 0);
+    const avg = filtered.length ? filtered.reduce((s, l) => s + l.dscr, 0) / filtered.length : null;
+    const issues = filtered.filter(l => l.stress === 'error').length;
+
+    $('subtitle').textContent = `${filtered.length} loan${filtered.length !== 1 ? 's' : ''} shown`;
+    $('k-count').textContent = filtered.length;
+    $('k-scope').textContent = filter === 'all' ? 'all loans' : statusConfig[filter].label.toLowerCase();
+    $('k-amount').textContent = `$${(total / 1e6).toFixed(1)}M`;
+    $('k-dscr').textContent = avg === null ? '—' : `${avg.toFixed(2)}x`;
+    $('k-stress').textContent = issues;
+    $('k-stress-sub').textContent = issues === 1 ? 'loan with error' : 'loans with errors';
+    $('k-stress-icon').className = 'rounded-lg p-2.5 ' + (issues > 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-400');
+
+    const tabs = [['all', 'All'], ...Object.entries(statusConfig).map(([k, v]) => [k, v.label])];
+    $('tabs').innerHTML = tabs.map(([key, label]) => {
+      const n = key === 'all' ? loans.length : loans.filter(l => l.status === key).length;
+      const cls = filter === key ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-700';
+      return `<button role="tab" aria-selected="${filter === key}" data-key="${key}" class="px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${cls}">${label}<span class="ml-1.5 text-xs text-slate-400">${n}</span></button>`;
+    }).join('');
+    $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { filter = b.dataset.key; render(); });
+
+    $('rows').innerHTML = filtered.length === 0
+      ? `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-slate-400">No loans with this status.</td></tr>`
+      : filtered.map(l => {
+          const s = statusConfig[l.status];
+          const stress = l.stress === 'error'
+            ? `<span class="inline-flex items-center gap-1 text-xs font-medium text-rose-600"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>${l.err}</span>`
+            : l.stress === 'passed'
+            ? `<span class="text-xs text-emerald-600 font-medium">✓ Passed</span>`
+            : `<span class="text-xs text-slate-400">Pending</span>`;
+          return `<tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-4 py-3"><div class="text-xs font-mono text-slate-400">${l.id}</div><div class="mt-0.5 font-medium text-slate-900 max-w-xs leading-snug">${l.borrower}</div><div class="text-xs text-slate-400 truncate max-w-xs">${l.title}</div></td>
+            <td class="px-4 py-3 text-slate-500 text-xs max-w-[180px] leading-snug">${l.purpose}</td>
+            <td class="px-4 py-3"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${s.color}">${s.label}</span></td>
+            <td class="px-4 py-3">${stress}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${l.uw}</td>
+            <td class="px-4 py-3 text-right font-medium text-slate-700">$${l.amount.toLocaleString()}</td>
+            <td class="px-4 py-3 text-xs text-slate-400">${l.updated}</td>
+          </tr>`;
+        }).join('');
+  }
+  render();
+</script>
+</body>
+</html>
