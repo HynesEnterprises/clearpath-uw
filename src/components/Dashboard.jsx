@@ -19,9 +19,9 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Active Cases"    value={active.length}  sub="in queue"           icon={Clock}         iconClass="bg-sky-50 text-sky-600" />
-        <StatCard label="Blocked"         value={blocked.length} sub="require attention"  icon={AlertTriangle} iconClass="bg-rose-50 text-rose-600" />
-        <StatCard label="In Review"       value={inReview.length} sub="being processed"   icon={CheckCircle2}  iconClass="bg-violet-50 text-violet-600" />
+        <StatCard label="Active Cases"    value={active.length}  sub="in queue"           icon={Clock}         iconClass="bg-sky-50 text-sky-600"       to="/queue" />
+        <StatCard label="Blocked"         value={blocked.length} sub="require attention"  icon={AlertTriangle} iconClass="bg-rose-50 text-rose-600"     to="/queue?status=blocked" />
+        <StatCard label="In Review"       value={inReview.length} sub="being processed"   icon={CheckCircle2}  iconClass="bg-violet-50 text-violet-600" to="/queue?status=in_review" />
         <StatCard
           label="Active Pipeline"
           value={`$${(pipeline / 1_000_000).toFixed(1)}M`}
@@ -62,7 +62,10 @@ export default function Dashboard() {
 
       {/* Recent cases */}
       <div>
-        <h2 className="text-base font-semibold text-slate-900 mb-3">Recent Activity</h2>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="text-base font-semibold text-slate-900">Recent Activity</h2>
+          <Link to="/queue" className="text-sm text-indigo-600 hover:underline">View full queue</Link>
+        </div>
         <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
           {recent.map(l => {
             const sCfg = statusConfig[l.status]
